@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Keyboard Tester</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #1e1e2f, #2b2b45);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 15px;
+  }
+  h1 {
+    margin: 0 0 5px 0;
+    font-size: 26px;
+  }
+  p.sub {
+    color: #aaa;
+    margin: 0 0 20px 0;
+    font-size: 14px;
+    text-align: center;
+  }
+  .info-bar {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .info-box {
+    background: #2f2f4a;
+    padding: 10px 18px;
+    border-radius: 10px;
+    text-align: center;
+    min-width: 140px;
+  }
+  .info-box .label {
+    font-size: 12px;
+    color: #999;
+  }
+  .info-box .value {
+    font-size: 20px;
+    font-weight: bold;
+    color: #4ade80;
+  }
+  .last-key {
+    background: #2f2f4a;
+    padding: 14px 24px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    text-align: center;
+    min-width: 220px;
+  }
+  .last-key .keyname {
+    font-size: 26px;
+    font-weight: bold;
+    color: #fbbf24;
+  }
+  .last-key .keycode {
+    font-size: 13px;
+    color: #999;
+    margin-top: 4px;
+  }
+  #keyboard {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    max-width: 1000px;
+  }
+  .row {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+  }
+  .key {
+    background: #3a3a55;
+    border: 1px solid #4a4a6a;
+    border-radius: 6px;
+    height: 46px;
+    min-width: 40px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #ddd;
+    user-select: none;
+    transition: background 0.1s, transform 0.05s;
+    padding: 2px;
+    text-align: center;
+  }
+  .key.pressed {
+    background: #22c55e;
+    color: #003300;
+    transform: scale(0.95);
+    border-color: #16a34a;
+  }
+  .wide { flex: 1.6; }
+  .wider { flex: 2.2; }
+  .space { flex: 6; }
+  .tiny { flex: 0.6; }
+  .controls {
+    margin-top: 25px;
+    display: flex;
+    gap: 12px;
+  }
+  button {
+    background: #4ade80;
+    border: none;
+    color: #003300;
+    font-weight: bold;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  button:hover {
+    background: #22c55e;
+  }
+  button.secondary {
+    background: #3a3a55;
+    color: #ddd;
+  }
+  button.secondary:hover {
+    background: #4a4a6a;
+  }
+  .footer-note {
+    margin-top: 18px;
+    font-size: 12px;
+    color: #777;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<h1>⌨️ Keyboard Tester</h1>
+<p class="sub">Press any key on your keyboard — tested keys turn green. Click Reset to test again.</p>
+
+<div class="info-bar">
+  <div class="info-box">
+    <div class="label">Keys Tested</div>
+    <div class="value" id="testedCount">0</div>
+  </div>
+  <div class="info-box">
+    <div class="label">Total Keys</div>
+    <div class="value" id="totalCount">0</div>
+  </div>
+</div>
+
+<div class="last-key">
+  <div class="keyname" id="lastKeyName">Press a key...</div>
+  <div class="keycode" id="lastKeyCode">&nbsp;</div>
+</div>
+
+<div id="keyboard"></div>
+
+<div class="controls">
+  <button onclick="resetKeys()">Reset</button>
+  <button class="secondary" onclick="testAll()">Mark All Green (Preview)</button>
+</div>
+
+<p class="footer-note">Works with physical keyboards. Some keys (like browser shortcuts, F11, or OS-level keys) may be captured by your browser/OS instead.</p>
+
+<script>
+const layout = [
+  [{c:'Esc',k:'Escape'},{c:'F1'},{c:'F2'},{c:'F3'},{c:'F4'},{c:'F5'},{c:'F6'},{c:'F7'},{c:'F8'},{c:'F9'},{c:'F10'},{c:'F11'},{c:'F12'}],
+  [{c:'`'},{c:'1'},{c:'2'},{c:'3'},{c:'4'},{c:'5'},{c:'6'},{c:'7'},{c:'8'},{c:'9'},{c:'0'},{c:'-'},{c:'='},{c:'Backspace',cls:'wider'}],
+  [{c:'Tab',cls:'wide'},{c:'Q'},{c:'W'},{c:'E'},{c:'R'},{c:'T'},{c:'Y'},{c:'U'},{c:'I'},{c:'O'},{c:'P'},{c:'['},{c:']'},{c:'\\\\'}],
+  [{c:'Caps',k:'CapsLock',cls:'wide'},{c:'A'},{c:'S'},{c:'D'},{c:'F'},{c:'G'},{c:'H'},{c:'J'},{c:'K'},{c:'L'},{c:';'},{c:"'"},{c:'Enter',cls:'wider'}],
+  [{c:'Shift',k:'ShiftLeft',cls:'wider'},{c:'Z'},{c:'X'},{c:'C'},{c:'V'},{c:'B'},{c:'N'},{c:'M'},{c:','},{c:'.'},{c:'/'},{c:'Shift',k:'ShiftRight',cls:'wider'}],
+  [{c:'Ctrl',k:'ControlLeft',cls:'wide'},{c:'Win',k:'MetaLeft',cls:'tiny'},{c:'Alt',k:'AltLeft',cls:'tiny'},{c:'Space',k:'Space',cls:'space'},{c:'Alt',k:'AltRight',cls:'tiny'},{c:'Win',k:'MetaRight',cls:'tiny'},{c:'Ctrl',k:'ControlRight',cls:'wide'}],
+  [{c:'←',k:'ArrowLeft'},{c:'↑',k:'ArrowUp'},{c:'↓',k:'ArrowDown'},{c:'→',k:'ArrowRight'}]
+];
+
+const keyMap = {}; // code -> DOM element
+const testedCodes = new Set();
+const board = document.getElementById('keyboard');
+
+layout.forEach(row => {
+  const rowDiv = document.createElement('div');
+  rowDiv.className = 'row';
+  row.forEach(item => {
+    const div = document.createElement('div');
+    let code = item.k || guessCode(item.c);
+    div.className = 'key' + (item.cls ? ' ' + item.cls : '');
+    div.textContent = item.c;
+    div.dataset.code = code;
+    keyMap[code] = div;
+    rowDiv.appendChild(div);
+  });
+  board.appendChild(rowDiv);
+});
+
+function guessCode(label) {
+  if (/^[A-Z]$/.test(label)) return 'Key' + label;
+  if (/^[0-9]$/.test(label)) return 'Digit' + label;
+  const map = {
+    '`':'Backquote', '-':'Minus', '=':'Equal', '[':'BracketLeft', ']':'BracketRight',
+    '\\':'Backslash', ';':'Semicolon', "'":'Quote', ',':'Comma', '.':'Period', '/':'Slash',
+    'F1':'F1','F2':'F2','F3':'F3','F4':'F4','F5':'F5','F6':'F6','F7':'F7','F8':'F8','F9':'F9','F10':'F10','F11':'F11','F12':'F12'
+  };
+  return map[label] || label;
+}
+
+document.getElementById('totalCount').textContent = Object.keys(keyMap).length;
+
+window.addEventListener('keydown', (e) => {
+  const el = keyMap[e.code];
+  document.getElementById('lastKeyName').textContent = e.key === ' ' ? 'Space' : e.key;
+  document.getElementById('lastKeyCode').textContent = 'code: ' + e.code;
+  if (el) {
+    el.classList.add('pressed');
+    if (!testedCodes.has(e.code)) {
+      testedCodes.add(e.code);
+      document.getElementById('testedCount').textContent = testedCodes.size;
+    }
+  }
+  if (e.code !== 'F5' && e.code !== 'F11' && e.code !== 'F12') e.preventDefault();
+}, true);
+
+window.addEventListener('keyup', (e) => {
+  const el = keyMap[e.code];
+  if (el) el.classList.remove('pressed');
+});
+
+function resetKeys() {
+  testedCodes.clear();
+  document.getElementById('testedCount').textContent = 0;
+  document.querySelectorAll('.key').forEach(k => k.classList.remove('pressed'));
+  document.getElementById('lastKeyName').textContent = 'Press a key...';
+  document.getElementById('lastKeyCode').textContent = '\u00A0';
+}
+
+function testAll() {
+  document.querySelectorAll('.key').forEach(k => {
+    k.classList.add('pressed');
+    testedCodes.add(k.dataset.code);
+  });
+  document.getElementById('testedCount').textContent = testedCodes.size;
+  setTimeout(() => {
+    document.querySelectorAll('.key').forEach(k => k.classList.remove('pressed'));
+  }, 600);
+}
+</script>
+
+</body>
+</html>

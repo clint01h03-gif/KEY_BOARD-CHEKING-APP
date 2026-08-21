@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Keyboard Tester</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>⌨️ Keyboard Tester</h1>
+<p class="sub">Press any key on your keyboard — tested keys turn green. Click Reset to test again.</p>
+
+<div class="info-bar">
+  <div class="info-box">
+    <div class="label">Keys Tested</div>
+    <div class="value" id="testedCount">0</div>
+  </div>
+  <div class="info-box">
+    <div class="label">Total Keys</div>
+    <div class="value" id="totalCount">0</div>
+  </div>
+</div>
+
+<div class="last-key">
+  <div class="keyname" id="lastKeyName">Press a key...</div>
+  <div class="keycode" id="lastKeyCode">&nbsp;</div>
+</div>
+
+<div id="keyboard"></div>
+
+<div class="controls">
+  <button onclick="resetKeys()">Reset</button>
+  <button class="secondary" onclick="autoCheck()">Auto Check (All Keys)</button>
+  <button onclick="generateReport()">Generate Report</button>
+  <button class="secondary" onclick="printReport()">Print / Save Report</button>
+</div>
+
+<p class="footer-note">Works with physical keyboards. Some keys (like browser shortcuts, F11, or OS-level keys) may be captured by your browser/OS instead.</p>
+
+<div id="reportBox">
+  <h2>Keyboard Test Report</h2>
+  <div id="reportMeta"></div>
+  <div id="reportList" style="margin-top:15px;"></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
